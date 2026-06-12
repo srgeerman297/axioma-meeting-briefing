@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Briefing" />
+  <meta name="theme-color" content="#07080c" />
+  <title>AXIOMA — Meeting Briefing</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #07080c; --surface: #0f1118; --surface-2: #161923; --surface-3: #1d2130;
+      --border: #232738; --border-soft: #1a1e2a; --gold: #c8a84b; --gold-dim: #8a6e2e;
+      --gold-glow: rgba(200,168,75,0.12); --text: #e8eaf0; --text-muted: #7a8299;
+      --text-dim: #4a5068; --red: #e05252; --red-soft: rgba(224,82,82,0.12);
+      --green: #4caf8a; --radius: 10px; --radius-sm: 6px;
+      --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    }
+    html, body { height: 100%; background: var(--bg); color: var(--text); font-family: var(--font); font-size: 14px; line-height: 1.5; }
+    .app { display: grid; grid-template-rows: auto 1fr; min-height: 100vh; }
+    header { display: flex; align-items: center; justify-content: space-between; padding: 0 28px; height: 58px; border-bottom: 1px solid var(--border); background: var(--surface); position: sticky; top: 0; z-index: 10; }
+    .header-left { display: flex; align-items: center; gap: 14px; }
+    .logo-mark { width: 28px; height: 28px; background: var(--gold); border-radius: 6px; display: grid; place-items: center; font-weight: 700; font-size: 13px; color: #000; letter-spacing: -0.5px; }
+    .header-title { font-size: 14px; font-weight: 600; }
+    .header-subtitle { font-size: 11px; color: var(--text-muted); }
+    .header-right { display: flex; align-items: center; gap: 10px; }
+    .status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--text-dim); }
+    .status-dot.connected { background: var(--green); box-shadow: 0 0 6px var(--green); }
+    .status-label { font-size: 11px; color: var(--text-muted); }
+    .btn { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: var(--radius-sm); font-size: 12px; font-weight: 500; cursor: pointer; border: none; transition: background 0.15s, opacity 0.15s; }
+    .btn-gold { background: var(--gold); color: #000; }
+    .btn-gold:hover { background: #d9b85a; }
+    .btn-gold:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-ghost { background: var(--surface-3); color: var(--text-muted); border: 1px solid var(--border); }
+    .btn-ghost:hover { background: var(--surface-2); color: var(--text); }
+    main { display: flex; align-items: flex-start; justify-content: center; padding: 40px 24px; }
+    .login-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 48px 56px; text-align: center; max-width: 420px; width: 100%; }
+    .login-icon { width: 56px; height: 56px; background: var(--gold-glow); border: 1px solid var(--gold-dim); border-radius: 14px; display: grid; place-items: center; margin: 0 auto 24px; font-size: 24px; }
+    .login-card h2 { font-size: 20px; font-weight: 600; margin-bottom: 8px; }
+    .login-card p { font-size: 13px; color: var(--text-muted); line-height: 1.6; margin-bottom: 28px; }
+    .briefing-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 32px; width: 100%; max-width: 560px; display: flex; flex-direction: column; gap: 24px; }
+    .card-title { font-size: 16px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+    .hint-box { background: var(--surface-2); border: 1px solid var(--border-soft); border-radius: var(--radius-sm); padding: 12px 14px; font-size: 12px; color: var(--text-muted); line-height: 1.7; }
+    .hint-box strong { color: var(--gold); font-weight: 500; }
+    .mic-area { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+    .mic-btn { width: 80px; height: 80px; border-radius: 50%; border: 2px solid var(--border); background: var(--surface-3); color: var(--text-muted); cursor: pointer; display: grid; place-items: center; font-size: 32px; transition: all 0.15s; }
+    .mic-btn:hover { border-color: var(--gold-dim); color: var(--gold); background: var(--gold-glow); }
+    .mic-btn.recording { border-color: var(--red); background: var(--red-soft); color: var(--red); animation: mic-pulse 1.5s infinite; }
+    @keyframes mic-pulse { 0%,100%{box-shadow:0 0 0 0 rgba(224,82,82,.4)}50%{box-shadow:0 0 0 14px rgba(224,82,82,0)} }
+    .mic-status { font-size: 12px; color: var(--text-muted); text-align: center; }
+    .mic-status.recording { color: var(--red); font-weight: 500; }
+    .field-label { font-size: 11px; font-weight: 500; color: var(--text-muted); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 6px; }
+    .notes-area { width: 100%; min-height: 140px; background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-sm); color: var(--text); font-family: var(--font); font-size: 13px; line-height: 1.6; padding: 10px 12px; resize: vertical; outline: none; transition: border-color .15s; }
+    .notes-area::placeholder { color: var(--text-dim); }
+    .notes-area:focus { border-color: var(--gold-dim); }
+    .preview-card { background: var(--surface-2); border: 1px solid var(--gold-dim); border-radius: var(--radius-sm); padding: 18px 20px; display: none; flex-direction: column; gap: 14px; }
+    .preview-subject { font-size: 14px; font-weight: 600; color: var(--gold); }
+    .preview-section-title { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--text-dim); margin-bottom: 4px; }
+    .preview-section-content { font-size: 13px; color: var(--text-muted); line-height: 1.7; white-space: pre-line; }
+    .success-banner { background: rgba(76,175,138,.14); border: 1px solid rgba(76,175,138,.35); border-radius: var(--radius-sm); padding: 11px 14px; font-size: 13px; color: var(--green); font-weight: 500; }
+    .error-banner { background: rgba(224,82,82,.1); border: 1px solid rgba(224,82,82,.3); border-radius: var(--radius-sm); padding: 11px 14px; font-size: 13px; color: var(--red); }
+    .generating { display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--text-muted); padding: 4px 0; }
+    .dot-pulse { display: flex; gap: 4px; }
+    .dot-pulse span { width: 5px; height: 5px; border-radius: 50%; background: var(--gold); animation: dp 1.2s infinite; }
+    .dot-pulse span:nth-child(2){animation-delay:.2s} .dot-pulse span:nth-child(3){animation-delay:.4s}
+    @keyframes dp{0%,100%{opacity:.25;transform:scale(.85)}50%{opacity:1;transform:scale(1)}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="header-left">
+      <div class="logo-mark">AX</div>
+      <div>
+        <div class="header-title">Meeting Briefing</div>
+        <div class="header-subtitle">stephen@axioma-corp.com</div>
+      </div>
+    </div>
+    <div class="header-right">
+      <span class="status-dot" id="status-dot"></span>
+      <span class="status-label" id="status-label">Not connected</span>
+      <button class="btn btn-ghost" id="signout-btn" style="display:none">Sign out</button>
+    </div>
+  </header>
+  <main>
+    <div id="login-screen">
+      <div class="login-card">
+        <div class="login-icon">📋</div>
+        <h2>AXIOMA Meeting Briefing</h2>
+        <p>Speak or type your raw meeting notes — get a structured summary sent straight to your inbox.</p>
+        <button class="btn btn-gold" id="signin-btn" style="width:100%;justify-content:center;padding:10px 0">
+          Sign in with Microsoft
+        </button>
+      </div>
+    </div>
+    <div id="app-screen" style="display:none;width:100%;max-width:560px">
+      <div class="briefing-card">
+        <div class="card-title">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 2h12v12H2zM5 6h6M5 9h4"/></svg>
+          New Meeting Briefing
+        </div>
+        <div class="hint-box">
+          Speak or type your raw notes — who was there, what was discussed, any decisions or action items.<br>
+          <strong>Claude will structure it and send the summary to your Outlook inbox.</strong>
+        </div>
+        <div class="mic-area">
+          <button class="mic-btn" id="mic-btn">🎙</button>
+          <span class="mic-status" id="mic-status">Tap to dictate your notes</span>
+        </div>
+        <div>
+          <div class="field-label">Meeting notes</div>
+          <textarea class="notes-area" id="notes" placeholder="e.g. Met with John from Acme today, discussed Q3 budget proposal. Maria from our side was also there. John wants a revised proposal by the 20th. We agreed to reduce scope on phase 2. Action: Stephen to send revised proposal, Maria to update the financial model…"></textarea>
+        </div>
+        <div class="preview-card" id="preview-card">
+          <div class="preview-subject" id="preview-subject"></div>
+          <div id="preview-sections"></div>
+        </div>
+        <div id="success-msg" style="display:none"><div class="success-banner" id="success-text"></div></div>
+        <div id="error-msg" style="display:none"><div class="error-banner" id="error-text"></div></div>
+        <div id="generating-msg" style="display:none">
+          <div class="generating"><div class="dot-pulse"><span></span><span></span><span></span></div>Generating and sending your briefing…</div>
+        </div>
+        <button class="btn btn-gold" id="send-btn" style="width:100%;justify-content:center;padding:10px 0;font-size:13px">
+          Generate &amp; Send to Inbox
+        </button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="/msal-browser.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+
+  var CLIENT_ID = '7dca3771-aae2-44aa-b233-26835ff0f61e';
+  var TENANT_ID = 'c0da1050-f690-4088-b819-d94b66c0c8da';
+  var SCOPES    = ['Mail.Send', 'User.Read'];
+
+  var msalInstance = new msal.PublicClientApplication({
+    auth: {
+      clientId: CLIENT_ID,
+      authority: 'https://login.microsoftonline.com/' + TENANT_ID,
+      redirectUri: window.location.origin,
+      navigateToLoginRequestUrl: true
+    },
+    cache: { cacheLocation: 'localStorage', storeAuthStateInCookie: true }
+  });
+
+  var initPromise = msalInstance.initialize().then(function() {
+    return msalInstance.handleRedirectPromise();
+  }).then(function(response) {
+    if (response && response.account) msalInstance.setActiveAccount(response.account);
+    var accounts = msalInstance.getAllAccounts();
+    if (accounts.length > 0) { msalInstance.setActiveAccount(accounts[0]); showApp(); }
+  }).catch(function(err) {
+    alert('Init error: ' + (err && err.message ? err.message : String(err)));
+  });
+
+  function showApp() {
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('app-screen').style.display = 'block';
+    document.getElementById('signout-btn').style.display = 'inline-flex';
+    document.getElementById('status-dot').className = 'status-dot connected';
+    document.getElementById('status-label').textContent = 'Connected';
+  }
+
+  function getToken() {
+    var account = msalInstance.getActiveAccount();
+    if (!account) return Promise.reject(new Error('Not signed in'));
+    return msalInstance.acquireTokenSilent({ scopes: SCOPES, account: account })
+      .catch(function() { return msalInstance.acquireTokenRedirect({ scopes: SCOPES }); })
+      .then(function(r) { return r ? r.accessToken : null; });
+  }
+
+  document.getElementById('signin-btn').addEventListener('click', function() {
+    initPromise.then(function() {
+      return msalInstance.loginRedirect({ scopes: SCOPES });
+    }).catch(function(err) {
+      alert('Sign-in error: ' + (err && err.message ? err.message : String(err)));
+    });
+  });
+
+  document.getElementById('signout-btn').addEventListener('click', function() {
+    msalInstance.logoutRedirect();
+  });
+
+  // ── Voice ─────────────────────────────────────────────────────────────
+  var recognition = null;
+  var isRecording  = false;
+  var finalTranscript = '';
+
+  function initRecognition() {
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) return null;
+    var r = new SR();
+    r.continuous = false;
+    r.interimResults = true;
+    r.lang = 'en-US';
+    r.onresult = function(evt) {
+      var interim = '';
+      for (var i = evt.resultIndex; i < evt.results.length; i++) {
+        var t = evt.results[i][0].transcript.trim();
+        if (evt.results[i].isFinal) finalTranscript += t.charAt(0).toUpperCase() + t.slice(1) + ' ';
+        else interim = t;
+      }
+      document.getElementById('notes').value = (finalTranscript + interim).trimEnd();
+    };
+    r.onerror = function(evt) { if (evt.error === 'not-allowed') showErr('Microphone access denied.'); isRecording = false; setMicStopped(); };
+    r.onend   = function() {
+      if (isRecording) { try { r.start(); } catch(e) { isRecording = false; setMicStopped(); } }
+      else setMicStopped();
+    };
+    return r;
+  }
+
+  function setMicStopped() {
+    document.getElementById('mic-btn').classList.remove('recording');
+    document.getElementById('mic-btn').textContent = '🎙';
+    document.getElementById('mic-status').className = 'mic-status';
+    document.getElementById('mic-status').textContent = document.getElementById('notes').value.trim() ? 'Done — review below then send' : 'Tap to dictate your notes';
+  }
+
+  function toggleRecording(e) {
+    if (e) { e.preventDefault(); e.stopPropagation(); }
+    if (isRecording) stopRecording(); else startRecording();
+  }
+
+  function startRecording() {
+    if (!recognition) recognition = initRecognition();
+    if (!recognition) { showErr('Speech recognition not supported in this browser.'); return; }
+    finalTranscript = document.getElementById('notes').value ? document.getElementById('notes').value.trimEnd() + ' ' : '';
+    isRecording = true;
+    try { recognition.start(); } catch(e) { isRecording = false; return; }
+    document.getElementById('mic-btn').classList.add('recording');
+    document.getElementById('mic-btn').textContent = '⏹';
+    document.getElementById('mic-status').className = 'mic-status recording';
+    document.getElementById('mic-status').textContent = 'Listening… tap to stop';
+  }
+
+  function stopRecording() {
+    isRecording = false;
+    if (recognition) { try { recognition.stop(); recognition.abort(); } catch(e) {} }
+    setMicStopped();
+  }
+
+  var micBtn = document.getElementById('mic-btn');
+  micBtn.addEventListener('click', toggleRecording);
+  micBtn.addEventListener('touchend', toggleRecording);
+
+  // ── Generate & Send ───────────────────────────────────────────────────
+  function hideStates() {
+    document.getElementById('success-msg').style.display = 'none';
+    document.getElementById('error-msg').style.display = 'none';
+    document.getElementById('generating-msg').style.display = 'none';
+    document.getElementById('preview-card').style.display = 'none';
+  }
+
+  function showErr(msg) {
+    document.getElementById('error-text').textContent = msg;
+    document.getElementById('error-msg').style.display = 'block';
+  }
+
+  document.getElementById('send-btn').addEventListener('click', function() {
+    var notes = document.getElementById('notes').value.trim();
+    if (!notes) { alert('Please speak or type your meeting notes first.'); return; }
+    stopRecording();
+    hideStates();
+    var btn = document.getElementById('send-btn');
+    btn.disabled = true;
+    btn.textContent = 'Sending…';
+    document.getElementById('generating-msg').style.display = 'block';
+
+    getToken().then(function(token) {
+      if (!token) throw new Error('Could not get access token');
+      return fetch('/api/generate-briefing', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ notes: notes, accessToken: token })
+      });
+    }).then(function(res) {
+      return res.json().then(function(data) {
+        if (!res.ok || data.error) throw new Error(data.error || 'Failed');
+        return data;
+      });
+    }).then(function(data) {
+      document.getElementById('generating-msg').style.display = 'none';
+
+      // Show preview
+      document.getElementById('preview-subject').textContent = data.subject;
+      var sectionsEl = document.getElementById('preview-sections');
+      sectionsEl.innerHTML = '';
+      data.sections.forEach(function(s) {
+        var div = document.createElement('div');
+        div.innerHTML = '<div class="preview-section-title">' + s.title + '</div><div class="preview-section-content">' + s.content + '</div>';
+        div.style.marginBottom = '12px';
+        sectionsEl.appendChild(div);
+      });
+      document.getElementById('preview-card').style.display = 'flex';
+      document.getElementById('success-text').textContent = '✓ Briefing sent to your Outlook inbox.';
+      document.getElementById('success-msg').style.display = 'block';
+
+      document.getElementById('notes').value = '';
+      finalTranscript = '';
+      btn.textContent = '+ New Briefing';
+      btn.disabled = false;
+      btn.onclick = function() {
+        hideStates();
+        document.getElementById('notes').value = '';
+        finalTranscript = '';
+        document.getElementById('mic-status').textContent = 'Tap to dictate your notes';
+        btn.textContent = 'Generate & Send to Inbox';
+        btn.onclick = null;
+      };
+    }).catch(function(err) {
+      document.getElementById('generating-msg').style.display = 'none';
+      showErr('Failed: ' + (err && err.message ? err.message : String(err)));
+      btn.disabled = false;
+      btn.textContent = 'Generate & Send to Inbox';
+    });
+  });
+
+  document.getElementById('notes').addEventListener('input', hideStates);
+
+}); // end DOMContentLoaded
+</script>
+</body>
+</html>
